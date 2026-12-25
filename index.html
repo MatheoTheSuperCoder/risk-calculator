@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Risk Calc">
+  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <title>Risk Calculator</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <main>
+    <h1>Risk Calculator</h1>
+
+    <form id="trade" autocomplete="off">
+      <h2>Account</h2>
+      <div class="card">
+        <label>Portfolio <input id="portfolio" inputmode="decimal" placeholder="0"></label>
+        <label>Max position (%) <input id="maxPosition" inputmode="decimal" placeholder="0"></label>
+        <label>Max risk per trade (%) <input id="maxRisk" inputmode="decimal" placeholder="0"></label>
+      </div>
+
+      <h2>Trade</h2>
+      <div class="card">
+        <label>Buying rate <input id="buy" inputmode="decimal" placeholder="0"></label>
+        <label>Stop-loss <input id="stop" inputmode="decimal" placeholder="0"></label>
+        <label>Profit target 1 <input id="target1" inputmode="decimal" placeholder="0"></label>
+        <label>Profit target 2 <input id="target2" inputmode="decimal" placeholder="0"></label>
+      </div>
+      <button type="button" id="clear">Clear trade</button>
+    </form>
+
+    <p id="message" role="alert"></p>
+
+    <h2>Result</h2>
+    <div class="card" aria-live="polite">
+      <div class="row main">Recommended max shares <output id="shares"></output></div>
+      <div class="row">Amount invested <output id="invested"></output></div>
+      <div class="row">Planned loss on stop-loss <output id="loss"></output></div>
+      <div class="row">Possible gain (target 1) <output id="gain1"></output></div>
+      <div class="row">Possible gain (target 2) <output id="gain2"></output></div>
+      <div class="row">Stop-loss distance <output id="distance"></output></div>
+    </div>
+    <p id="limit"></p>
+  </main>
+</body>
+</html>
