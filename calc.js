@@ -26,6 +26,22 @@ export function parseNumber(text, decimalSeparator = '.') {
   return units > 0n && units <= MAX_UNITS ? units : null;
 }
 
+const roundedDivide = (a, b) => (a + b / 2n) / b;
+
+/** Price that lies `percent` above (direction 1n) or below (-1n) buy. */
+export const priceFromPercent = (buy, percent, direction) =>
+  roundedDivide(buy * (100n * SCALE + direction * percent), 100n * SCALE);
+
+/** Distance from buy to price in percent, rounded to 2 decimals. */
+export const percentFromPrice = (buy, price, direction) =>
+  roundedDivide(direction * (price - buy) * 10000n, buy) * (SCALE / 100n);
+
+/** Units as text that parseNumber can read back, without trailing zeros. */
+export function formatUnits(units, decimalSeparator = '.') {
+  const fraction = String(units % SCALE).padStart(4, '0').replace(/0+$/, '');
+  return `${units / SCALE}${fraction && (decimalSeparator === ',' ? ',' : '.') + fraction}`;
+}
+
 /** Requires positive inputs and stop below buy. */
 export function positionSize({ portfolio, maxPosition, maxRisk, buy, stop }) {
   const riskPerShare = buy - stop;

@@ -1,4 +1,6 @@
-import { SCALE, parseNumber, positionSize, gain } from './calc.js';
+import {
+  SCALE, parseNumber, positionSize, gain, priceFromPercent, percentFromPrice, formatUnits,
+} from './calc.js';
 
 const EMPTY = '—';
 const STORAGE_KEY = 'riskCalculator.settings';
@@ -12,8 +14,19 @@ const FIELDS = {
   stop: 'Stop-loss',
   target1: 'Profit target 1',
   target2: 'Profit target 2',
+  stopPercent: 'Stop-loss %',
+  target1Percent: 'Profit target 1 %',
+  target2Percent: 'Profit target 2 %',
 };
 const PERCENT_FIELDS = ['maxPosition', 'maxRisk'];
+
+// Each price is linked to a percentage of the buying rate. `source` is the
+// input typed in last; the other one follows it, also when the rate changes.
+const LINKS = [
+  { price: 'stop', percent: 'stopPercent', direction: -1n, source: 'stop' },
+  { price: 'target1', percent: 'target1Percent', direction: 1n, source: 'target1' },
+  { price: 'target2', percent: 'target2Percent', direction: 1n, source: 'target2' },
+];
 
 const byId = (id) => document.getElementById(id);
 
@@ -26,6 +39,29 @@ const twoDecimals = new Intl.NumberFormat(undefined, {
   maximumFractionDigits: 2,
 });
 const money = (units) => twoDecimals.format(Number(units) / Number(SCALE));
+
+function syncLinks(editedId) {
+  const read = (id) => parseNumber(byId(id).value, decimalSeparator);
+  const buy = read('buy');
+
+  for (const link of LINKS) {
+    const { price, percent, direction } = link;
+    if (editedId === price || editedId === percent) link.source = editedId;
+
+    const fromPrice = link.source === price;
+    const value = read(link.source);
+    let result = null;
+    if (buy !== null && value !== null) {
+      if (fromPrice) {
+        if (direction * (value - buy) > 0n) result = percentFromPrice(buy, value, direction);
+      } else if (direction > 0n || value < 100n * SCALE) {
+        result = priceFromPercent(buy, value, direction);
+      }
+    }
+    byId(fromPrice ? percent : price).value = result === null
+      ? '' : formatUnits(result, decimalSeparator);
+  }
+}
 
 function readInputs(errors) {
   const values = {};
@@ -54,6 +90,9 @@ function recalculate() {
   const has = (...ids) => ids.every((id) => v[id] !== null);
 
   if (has('buy', 'stop') && v.stop >= v.buy) errors.push('Stop-loss must be below the buying rate.');
+  if (has('stopPercent') && v.stopPercent >= 100n * SCALE) {
+    errors.push('Stop-loss % must be below 100.');
+  }
   for (const id of ['target1', 'target2']) {
     if (has('buy', id) && v[id] <= v.buy) errors.push(`${FIELDS[id]} must be above the buying rate.`);
   }
@@ -104,10 +143,18 @@ function save() {
   } catch { /* not remembered */ }
 }
 
-byId('trade').addEventListener('input', () => { save(); recalculate(); });
+byId('trade').addEventListener('input', (event) => {
+  save();
+  syncLinks(event.target.id);
+  recalculate();
+});
 byId('trade').addEventListener('submit', (event) => event.preventDefault());
 byId('clear').addEventListener('click', () => {
-  for (const id of ['buy', 'stop', 'target1', 'target2']) byId(id).value = '';
+  byId('buy').value = '';
+  for (const { price, percent } of LINKS) {
+    byId(price).value = '';
+    byId(percent).value = '';
+  }
   recalculate();
 });
 

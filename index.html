@@ -25,12 +25,27 @@
         <label>Max risk per trade (%) <input id="maxRisk" inputmode="decimal" placeholder="0"></label>
       </div>
 
-      <h2>Trade</h2>
+      <h2 class="with-unit">Trade <span aria-hidden="true">NOK</span></h2>
       <div class="card">
-        <label>Buying rate <input id="buy" inputmode="decimal" placeholder="0"></label>
-        <label>Stop-loss <input id="stop" inputmode="decimal" placeholder="0"></label>
-        <label>Profit target 1 <input id="target1" inputmode="decimal" placeholder="0"></label>
-        <label>Profit target 2 <input id="target2" inputmode="decimal" placeholder="0"></label>
+        <label>Buying rate<span class="sr-only"> in NOK</span> <input id="buy" inputmode="decimal" placeholder="0"></label>
+        <div class="row pair">
+          <label for="stop">Stop-loss<span class="sr-only"> in NOK</span></label>
+          <input id="stopPercent" class="percent" inputmode="decimal" placeholder="0" aria-label="Stop-loss percentage">
+          <span aria-hidden="true">%</span>
+          <input id="stop" inputmode="decimal" placeholder="0">
+        </div>
+        <div class="row pair">
+          <label for="target1">Profit target 1<span class="sr-only"> in NOK</span></label>
+          <input id="target1Percent" class="percent" inputmode="decimal" placeholder="0" aria-label="Profit target 1 percentage">
+          <span aria-hidden="true">%</span>
+          <input id="target1" inputmode="decimal" placeholder="0">
+        </div>
+        <div class="row pair">
+          <label for="target2">Profit target 2<span class="sr-only"> in NOK</span></label>
+          <input id="target2Percent" class="percent" inputmode="decimal" placeholder="0" aria-label="Profit target 2 percentage">
+          <span aria-hidden="true">%</span>
+          <input id="target2" inputmode="decimal" placeholder="0">
+        </div>
       </div>
       <button type="button" id="clear">Clear trade</button>
     </form>
